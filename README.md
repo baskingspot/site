@@ -79,9 +79,18 @@ them. Do not add a route that mirrors them.
 
 ## Zig downloads
 
-`zig.baskingspot.dev/<file>` serves a Zig tarball or its `.minisig`. It is a pull-through cache: a hit comes from Cloudflare's edge cache, and a miss takes the file from a random community mirror, then another, and ends at `ziglang.org`. The name decides the origin path: a release is `/download/<version>/<file>` and a `-dev.` build is `/builds/<file>`, which is the rule in [MIRRORS.md](https://codeberg.org/ziglang/ziglang.org/src/branch/main/MIRRORS.md). A name that is not a Zig tarball is a 404. An upstream that will not answer is a 504, so the client knows the problem is not here.
+`zig.baskingspot.dev` serves three kinds of file, all of them as a pull-through cache: a hit comes from Cloudflare's edge cache, and a miss goes to the publisher.
 
-The mirror verifies nothing. The Zig Software Foundation signs every tarball and the client checks the signature, so a mirror is not a trust anchor. That is also why there is no R2 bucket behind this: an evicted object is a miss, and a miss is allowed to pull from the origin again.
+| Path                            | Upstream                                                    |
+| ------------------------------- | ----------------------------------------------------------- |
+| `/<zig tarball>`                | a random community mirror, then another, then `ziglang.org` |
+| `/zls/<zls tarball>`            | `builds.zigtools.org`                                       |
+| `/ziglint/v<version>/<tarball>` | the `baskingspot/ziglint` GitHub release                    |
+| `/zigdoc/v<version>/<tarball>`  | the `baskingspot/zigdoc` GitHub release                     |
+
+A Zig name decides its origin path: a release is `/download/<version>/<file>` and a `-dev.` build is `/builds/<file>`, which is the rule in [MIRRORS.md](https://codeberg.org/ziglang/ziglang.org/src/branch/main/MIRRORS.md). A program path and its tarball must name the same program and version, so the Worker is not an open proxy. A name that is not one of these is a 404. An upstream that will not answer is a 504, so the client knows the problem is not here.
+
+The mirror verifies nothing. The Zig Software Foundation signs every compiler tarball, zigtools signs ZLS, and the client checks the signature, so a mirror is not a trust anchor. That is also why there is no R2 bucket behind this: an evicted object is a miss, and a miss is allowed to pull from the origin again.
 
 `mirror/` has its own Worker and its own token, so a bad deploy cannot take the docs down.
 

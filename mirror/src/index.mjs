@@ -3,16 +3,24 @@
 // It is a pull-through cache. A hit comes from the Cloudflare edge cache; a
 // miss asks a random community mirror, so a cold start does not hammer any
 // single one, and ziglang.org is the last resort. Every file is served exactly
-// as the ZSF signed it, and clients verify the minisign signature themselves;
-// the mirror is not a trust anchor.
+// as its publisher signed it, and clients verify the minisign signature
+// themselves; the mirror is not a trust anchor.
 //
-// The file rules are MIRRORS.md's: a release comes from /download/<version>/,
-// a development build from /builds/, and a name that is not a Zig tarball is a
-// 404. If every upstream fails, the answer is 504, which tells the client the
-// problem is the origin.
+// Three kinds of file:
+//
+//   /<zig tarball>              the compiler, from MIRRORS.md's rules
+//   /zls/<zls tarball>          the language server, from builds.zigtools.org
+//   /ziglint/v<version>/<file>  the org's programs, from their GitHub releases
+//   /zigdoc/v<version>/<file>
+//
+// A release comes from /download/<version>/, a development build from
+// /builds/, and a name that is not one of ours is a 404. If every upstream
+// fails, the answer is 504, which tells the client the problem is the origin.
 
 const MIRRORS_URL = "https://ziglang.org/download/community-mirrors.txt";
 const CANONICAL = "https://ziglang.org";
+const ZLS_ORIGIN = "https://builds.zigtools.org";
+const GITHUB = "https://github.com";
 
 /** The filename pattern from MIRRORS.md. The capture is the version. */
 const FILENAME =
@@ -20,6 +28,21 @@ const FILENAME =
 
 /** A year, because a versioned tarball never changes. */
 const IMMUTABLE = "public, max-age=31536000, immutable";
+
+/**
+ * A ZLS file: `zls/<tarball>`. The name carries the ZLS version, and the build
+ * is a function of the Zig version it was compiled against, so it never
+ * changes under one name.
+ */
+const ZLS =
+  /^zls\/(zls-[a-z0-9_-]+-\d+\.\d+\.\d+(?:-dev\.\d+\+[0-9a-f]+)?\.tar\.xz(?:\.minisig)?)$/;
+
+/**
+ * A program file: `<name>/v<version>/<tarball>`, where the tarball must name
+ * the same program and version as the path. That is what keeps this from
+ * being an open proxy.
+ */
+const PROGRAM = /^((ziglint|zigdoc)\/v(\d+\.\d+\.\d+)\/(\2-v\3-[a-z0-9_-]+\.tar\.gz))$/;
 
 /**
  * The ziglang.org path for a tarball file, or undefined when the name is not
@@ -31,6 +54,30 @@ export function originPath(filename) {
   if (match === null) return undefined;
   const version = match[1];
   return version.includes("-dev.") ? `/builds/${filename}` : `/download/${version}/${filename}`;
+}
+
+/**
+ * Where a request path goes, or undefined when the name is not one we serve.
+ * `pathname` is the request path alone: no host, no query string.
+ */
+export function route(pathname) {
+  const path = pathname.replace(/^\//, "");
+
+  const zls = ZLS.exec(path);
+  if (zls !== null) {
+    return { urls: [`${ZLS_ORIGIN}/${zls[1]}`] };
+  }
+
+  const program = PROGRAM.exec(path);
+  if (program !== null) {
+    return {
+      urls: [`${GITHUB}/baskingspot/${program[2]}/releases/download/v${program[3]}/${program[4]}`],
+    };
+  }
+
+  const origin = originPath(path);
+  if (origin === undefined) return undefined;
+  return { origin };
 }
 
 /**
@@ -90,15 +137,37 @@ export async function download(path, options = {}) {
   });
 }
 
+/**
+ * A file from a named upstream. The same contract as `download`: 404 only when
+ * the publisher says 404, 504 for anything else that goes wrong.
+ */
+export async function proxy(urls, options = {}) {
+  const { fetcher = fetch, method = "GET", range } = options;
+  const init = range === undefined ? { method } : { method, headers: { range } };
+  let missing = true;
+  for (const url of urls) {
+    try {
+      const response = await fetcher(url, init);
+      if (response.status === 200 || response.status === 206) return response;
+      await response.body?.cancel();
+      if (response.status !== 404) missing = false;
+    } catch {
+      missing = false;
+    }
+  }
+  return new Response(missing ? "not found\n" : "the publisher did not answer\n", {
+    status: missing ? 404 : 504,
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const filename = url.pathname.slice(1);
-    const path = originPath(filename);
-    if (path === undefined) return new Response("not found\n", { status: 404 });
+    const decided = route(url.pathname);
+    if (decided === undefined) return new Response("not found\n", { status: 404 });
 
     // The key has no query string: `?source=` must not fragment the cache.
-    const key = new Request(`https://zig.baskingspot.dev/${filename}`);
+    const key = new Request(`https://zig.baskingspot.dev${url.pathname}`);
     const ranged = request.headers.has("range");
     const cacheable = request.method === "GET" && !ranged;
     if (cacheable) {
@@ -110,10 +179,14 @@ export default {
       }
     }
 
-    const response = await download(path, {
+    const options = {
       method: request.method,
       range: request.headers.get("range") ?? undefined,
-    });
+    };
+    const response =
+      decided.origin === undefined
+        ? await proxy(decided.urls, options)
+        : await download(decided.origin, options);
     if (!cacheable || response.status !== 200) return response;
 
     const headers = new Headers(response.headers);

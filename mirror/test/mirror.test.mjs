@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import worker, { download, mirrorList, originPath, pickMirror } from "../src/index.mjs";
+import worker, { download, mirrorList, originPath, pickMirror, route } from "../src/index.mjs";
 
 /** A stand-in for caches.default that records what it is asked to store. */
 function fakeCache() {
@@ -226,4 +226,58 @@ test("a name that is not a tarball never reaches a mirror", async () => {
     ctx(),
   );
   assert.equal(response.status, 404);
+});
+
+test("zls comes from zigtools and a program from its GitHub release", () => {
+  assert.deepEqual(route("/zls/zls-aarch64-linux-0.17.0.tar.xz"), {
+    urls: ["https://builds.zigtools.org/zls-aarch64-linux-0.17.0.tar.xz"],
+  });
+  assert.deepEqual(route("/zls/zls-aarch64-linux-0.17.0.tar.xz.minisig"), {
+    urls: ["https://builds.zigtools.org/zls-aarch64-linux-0.17.0.tar.xz.minisig"],
+  });
+  assert.deepEqual(route("/ziglint/v0.9.0/ziglint-v0.9.0-linux-arm64.tar.gz"), {
+    urls: [
+      "https://github.com/baskingspot/ziglint/releases/download/v0.9.0/ziglint-v0.9.0-linux-arm64.tar.gz",
+    ],
+  });
+  assert.deepEqual(route("/zigdoc/v0.6.0/zigdoc-v0.6.0-macos-arm64.tar.gz"), {
+    urls: [
+      "https://github.com/baskingspot/zigdoc/releases/download/v0.6.0/zigdoc-v0.6.0-macos-arm64.tar.gz",
+    ],
+  });
+});
+
+test("a program path that names another program or version is not served", () => {
+  // The path and the file have to agree, or this is an open proxy.
+  assert.equal(route("/ziglint/v0.9.0/zigdoc-v0.9.0-linux-x64.tar.gz"), undefined);
+  assert.equal(route("/ziglint/v0.9.0/ziglint-v0.8.0-linux-x64.tar.gz"), undefined);
+  assert.equal(route("/zls/zig-x86_64-linux-0.17.0.tar.xz"), undefined);
+  assert.equal(route("/zls/nothing"), undefined);
+});
+
+test("a zls miss is stored under the path and served from the edge next time", async () => {
+  const cache = fakeCache();
+  globalThis.caches = cache;
+  const real = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    seen.push(url);
+    return new Response("zls", { status: 200 });
+  };
+  try {
+    const context = ctx();
+    const path = "https://zig.baskingspot.dev/zls/zls-aarch64-linux-0.17.0.tar.xz";
+    const first = await worker.fetch(new Request(path), {}, context);
+    assert.equal(await first.text(), "zls");
+    assert.equal(first.headers.get("x-cache"), "miss");
+    assert.deepEqual(seen, ["https://builds.zigtools.org/zls-aarch64-linux-0.17.0.tar.xz"]);
+    await Promise.all(context.pending);
+
+    const second = await worker.fetch(new Request(path), {}, ctx());
+    assert.equal(second.headers.get("x-cache"), "hit");
+    assert.equal(seen.length, 1);
+  } finally {
+    globalThis.fetch = real;
+    delete globalThis.caches;
+  }
 });
