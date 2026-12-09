@@ -228,6 +228,43 @@ test("a name that is not a tarball never reaches a mirror", async () => {
   assert.equal(response.status, 404);
 });
 
+test("the download index comes from the canonical site, kept for an hour", () => {
+  assert.deepEqual(route("/download/index.json"), {
+    urls: ["https://ziglang.org/download/index.json"],
+    cache: "public, max-age=3600",
+  });
+  // A tarball route carries no override, so it keeps the immutable year.
+  assert.equal(route("zig-x86_64-linux-0.16.0.tar.xz").cache, undefined);
+});
+
+test("the index is stored under the path and served from the edge next time", async () => {
+  const cache = fakeCache();
+  globalThis.caches = cache;
+  const real = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    seen.push(url);
+    return new Response('{"0.17.1": {}}', { status: 200 });
+  };
+  try {
+    const context = ctx();
+    const path = "https://zig.baskingspot.dev/download/index.json";
+    const first = await worker.fetch(new Request(path), {}, context);
+    assert.equal(first.headers.get("cache-control"), "public, max-age=3600");
+    assert.equal(first.headers.get("x-cache"), "miss");
+    assert.deepEqual(seen, ["https://ziglang.org/download/index.json"]);
+    await Promise.all(context.pending);
+
+    const second = await worker.fetch(new Request(path), {}, ctx());
+    assert.equal(second.headers.get("x-cache"), "hit");
+    assert.equal(second.headers.get("cache-control"), "public, max-age=3600");
+    assert.equal(seen.length, 1);
+  } finally {
+    globalThis.fetch = real;
+    delete globalThis.caches;
+  }
+});
+
 test("zls comes from zigtools and a program from its GitHub release", () => {
   assert.deepEqual(route("/zls/zls-aarch64-linux-0.17.0.tar.xz"), {
     urls: ["https://builds.zigtools.org/zls-aarch64-linux-0.17.0.tar.xz"],

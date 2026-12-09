@@ -9,6 +9,7 @@
 // Three kinds of file:
 //
 //   /<zig tarball>              the compiler, from MIRRORS.md's rules
+//   /download/index.json        the release list, from the canonical site
 //   /zls/<zls tarball>          the language server, from builds.zigtools.org
 //   /ziglint/v<version>/<file>  the org's programs, from their GitHub releases
 //   /zigdoc/v<version>/<file>
@@ -16,6 +17,10 @@
 // A release comes from /download/<version>/, a development build from
 // /builds/, and a name that is not one of ours is a 404. If every upstream
 // fails, the answer is 504, which tells the client the problem is the origin.
+//
+// The index is here so a CI job can learn which patch releases exist without
+// asking ziglang.org on every run. It is 90 KB, and it changes when a release
+// is cut, so it gets an hour at the edge instead of the year a tarball gets.
 
 const MIRRORS_URL = "https://ziglang.org/download/community-mirrors.txt";
 const CANONICAL = "https://ziglang.org";
@@ -28,6 +33,9 @@ const FILENAME =
 
 /** A year, because a versioned tarball never changes. */
 const IMMUTABLE = "public, max-age=31536000, immutable";
+
+/** The download index, which changes when a release is cut. */
+const HOURLY = "public, max-age=3600";
 
 /**
  * A ZLS file: `zls/<tarball>`. The name carries the ZLS version, and the build
@@ -58,10 +66,18 @@ export function originPath(filename) {
 
 /**
  * Where a request path goes, or undefined when the name is not one we serve.
- * `pathname` is the request path alone: no host, no query string.
+ * `pathname` is the request path alone: no host, no query string. `cache` is
+ * the Cache-Control to store and serve it with, and it defaults to the year a
+ * versioned tarball gets.
  */
 export function route(pathname) {
   const path = pathname.replace(/^\//, "");
+
+  // The release list. Same path as the canonical site, so a client that
+  // already knows the origin URL can swap the host and nothing else.
+  if (path === "download/index.json") {
+    return { urls: [`${CANONICAL}/${path}`], cache: HOURLY };
+  }
 
   const zls = ZLS.exec(path);
   if (zls !== null) {
@@ -190,7 +206,7 @@ export default {
     if (!cacheable || response.status !== 200) return response;
 
     const headers = new Headers(response.headers);
-    headers.set("cache-control", IMMUTABLE);
+    headers.set("cache-control", decided.cache ?? IMMUTABLE);
     headers.set("x-cache", "miss");
     const out = new Response(response.body, { status: 200, headers });
     // The put consumes a clone, so the client is not delayed by the write.

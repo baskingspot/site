@@ -79,14 +79,17 @@ them. Do not add a route that mirrors them.
 
 ## Zig downloads
 
-`zig.baskingspot.dev` serves three kinds of file, all of them as a pull-through cache: a hit comes from Cloudflare's edge cache, and a miss goes to the publisher.
+`zig.baskingspot.dev` serves four kinds of file, all of them as a pull-through cache: a hit comes from Cloudflare's edge cache, and a miss goes to the publisher.
 
-| Path                            | Upstream                                                    |
-| ------------------------------- | ----------------------------------------------------------- |
-| `/<zig tarball>`                | a random community mirror, then another, then `ziglang.org` |
-| `/zls/<zls tarball>`            | `builds.zigtools.org`                                       |
-| `/ziglint/v<version>/<tarball>` | the `baskingspot/ziglint` GitHub release                    |
-| `/zigdoc/v<version>/<tarball>`  | the `baskingspot/zigdoc` GitHub release                     |
+| Path                            | Upstream                                                    | Kept for |
+| ------------------------------- | ----------------------------------------------------------- | -------- |
+| `/<zig tarball>`                | a random community mirror, then another, then `ziglang.org` | a year   |
+| `/download/index.json`          | `ziglang.org`                                               | an hour  |
+| `/zls/<zls tarball>`            | `builds.zigtools.org`                                       | a year   |
+| `/ziglint/v<version>/<tarball>` | the `baskingspot/ziglint` GitHub release                    | a year   |
+| `/zigdoc/v<version>/<tarball>`  | the `baskingspot/zigdoc` GitHub release                     | a year   |
+
+`/download/index.json` is the release list, which `actions/setup-zig` reads to turn a `minimum_zig_version` floor into the newest patch in that line. It changes when a release is cut, so it gets an hour instead of the year a versioned tarball gets. It is the only file here that already has a path of its own on `ziglang.org`, so a client can swap the host and nothing else.
 
 A Zig name decides its origin path: a release is `/download/<version>/<file>` and a `-dev.` build is `/builds/<file>`, which is the rule in [MIRRORS.md](https://codeberg.org/ziglang/ziglang.org/src/branch/main/MIRRORS.md). A program path and its tarball must name the same program and version, so the Worker is not an open proxy. A name that is not one of these is a 404. An upstream that will not answer is a 504, so the client knows the problem is not here.
 
