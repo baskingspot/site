@@ -16,6 +16,7 @@ test:
 [doc("Check OpenTofu (tofu fmt, tflint), the Workers (oxlint, oxfmt), Nix, Markdown and JSON, the workflows, and this justfile")]
 [group("lint")]
 lint:
+    baskingspot-lint .
     tofu fmt -check -recursive terraform
     tflint --chdir terraform
     oxlint router mirror
