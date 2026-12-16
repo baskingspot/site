@@ -8,7 +8,7 @@ The router Worker for baskingspot.dev, and the OpenTofu that creates one Worker,
 
 ## Environment
 
-The flake is the tool contract, from `baskingspot/nix`. `nix develop` provides OpenTofu, tflint, wrangler, oxfmt, oxlint, and Node. The justfile is the command interface: `just test`, `just lint`, `just ci`.
+The flake is the tool contract, from `baskingspot/nix`. Direnv loads the dev shell from `.envrc`, and the shell is already in it. The dev shell provides OpenTofu, tflint, wrangler, oxfmt, oxlint, and Node. Run commands directly. For another directory's dev shell, use `direnv exec <dir> <command>`. The justfile is the command interface: `just test`, `just lint`, `just ci`.
 
 ## Rules
 

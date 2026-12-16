@@ -108,7 +108,7 @@ The router can't bind a Worker that has no deployed version, which is why step 4
 
 ## Work on it
 
-`nix develop` provides OpenTofu, wrangler, and the linters, and `direnv allow` loads them. Copy `.envrc.local.example` to `.envrc.local` and set the two tokens. `just` lists the recipes, and `just ci` runs the tests and the lint.
+Direnv loads the dev shell from `.envrc`, which provides OpenTofu, wrangler, and the linters. Copy `.envrc.local.example` to `.envrc.local` and set the two tokens. `just` lists the recipes, and `just ci` runs the tests and the lint.
 
 Only a person runs `just apply`, with a Cloudflare token that can create account tokens. The state file holds every minted token, so it stays on that person's machine and is gitignored. If the state is lost, `just apply` mints new tokens and overwrites the secrets in each repo.
 
