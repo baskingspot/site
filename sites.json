@@ -1,5 +1,11 @@
 {
   "sites": {
+    "arch": {
+      "repo": "arch",
+      "description": "Runtime CPU feature detection and per-level function dispatch for Zig.",
+      "kind": "library",
+      "group": "core"
+    },
     "stdx": {
       "repo": "stdx",
       "description": "Extensions to the Zig 0.17 standard library: fixed-capacity containers, strict parsers, IPv4 types, and the primitives std lacks.",
