@@ -6,6 +6,12 @@
       "kind": "library",
       "group": "core"
     },
+    "crypto": {
+      "repo": "crypto",
+      "description": "Crypto primitives for Zig with a native or libcrypto backend behind one interface.",
+      "kind": "library",
+      "group": "core"
+    },
     "stdx": {
       "repo": "stdx",
       "description": "Extensions to the Zig 0.17 standard library: fixed-capacity containers, strict parsers, IPv4 types, and the primitives std lacks.",
