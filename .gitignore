@@ -10,3 +10,6 @@ router/public/
 
 # Wrangler's local state from `just dev` and from a dry run.
 .wrangler/
+
+# Local pi agent state, including this machine's MCP settings.
+.pi/
