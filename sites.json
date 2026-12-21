@@ -126,6 +126,12 @@
       "kind": "library",
       "group": "formats"
     },
+    "age": {
+      "repo": "age",
+      "description": "age file encryption in Zig.",
+      "kind": "library",
+      "group": "formats"
+    },
     "protobuf": {
       "repo": "protobuf",
       "description": "Protocol Buffers in Zig: the wire format, and a typed layer over plain structs.",
