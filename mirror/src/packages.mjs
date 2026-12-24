@@ -191,7 +191,8 @@ async function fetchWithTimeout(fetcher, url, init, timeoutMs) {
     return response;
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    throw new HttpError(504, "upstream unavailable\n");
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new HttpError(504, `upstream unavailable: ${detail}\n`);
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }
@@ -367,6 +368,20 @@ async function gunzipLimited(bytes, maxBytes) {
   return out;
 }
 
+async function defaultFetch(input, init) {
+  let url;
+  try {
+    url = new URL(typeof input === "string" ? input : input.url);
+  } catch {
+    return globalThis.fetch(input, init);
+  }
+  if (url.hostname.toLowerCase() === "codeberg.org") {
+    const module = await import("./socket.mjs");
+    return module.socketFetch(input, init);
+  }
+  return globalThis.fetch(input, init);
+}
+
 function base64urlNoPad(bytes) {
   let out = "";
   for (let i = 0; i < bytes.length; i += 3) {
@@ -491,7 +506,7 @@ export async function validateGzipPackage(gzipBytes, expectedHash, options = {})
 
 /** Fetch one resolved upstream archive, validate it, and return its bytes. */
 export async function fetchAndValidatePackage(resolved, expectedHash, options = {}) {
-  const fetcher = options.fetcher ?? globalThis.fetch;
+  const fetcher = options.fetcher ?? defaultFetch;
   const timeoutMs = options.timeoutMs ?? UPSTREAM_TIMEOUT_MS;
   const maxCompressed = options.maxCompressed ?? MAX_COMPRESSED_BYTES;
   const maxUncompressed = options.maxUncompressed ?? MAX_UNCOMPRESSED_BYTES;
@@ -553,7 +568,7 @@ export async function handlePackageRequest(request, url, match, ctx, options = {
   let bytes;
   try {
     const resolved = resolveUpstream(rawUrl);
-    const fetcher = options.fetcher ?? globalThis.fetch;
+    const fetcher = options.fetcher ?? defaultFetch;
     bytes = await fetchAndValidatePackage(resolved, match.hash, {
       fetcher,
       timeoutMs: options.timeoutMs,
