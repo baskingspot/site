@@ -13,6 +13,8 @@
 //   /zls/<zls tarball>          the language server, from builds.zigtools.org
 //   /ziglint/v<version>/<file>  the org's programs, from their GitHub releases
 //   /zigdoc/v<version>/<file>
+//   /v1/pkgs/<hash>.tar.gz      a package archive named by ?url=, validated
+//                               against the package hash before it is cached
 //
 // A release comes from /download/<version>/, a development build from
 // /builds/, and a name that is not one of ours is a 404. If every upstream
@@ -21,6 +23,8 @@
 // The index is here so a CI job can learn which patch releases exist without
 // asking ziglang.org on every run. It is 90 KB, and it changes when a release
 // is cut, so it gets an hour at the edge instead of the year a tarball gets.
+
+import { handlePackageRequest, matchPackagePath } from "./packages.mjs";
 
 const MIRRORS_URL = "https://ziglang.org/download/community-mirrors.txt";
 const CANONICAL = "https://ziglang.org";
@@ -179,6 +183,8 @@ export async function proxy(urls, options = {}) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const pkg = matchPackagePath(url.pathname);
+    if (pkg !== undefined) return handlePackageRequest(request, url, pkg, ctx);
     const decided = route(url.pathname);
     if (decided === undefined) return new Response("not found\n", { status: 404 });
 
