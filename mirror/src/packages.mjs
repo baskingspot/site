@@ -207,7 +207,10 @@ async function fetchArchive(resolved, fetcher, timeoutMs) {
       {
         method: "GET",
         redirect: "manual",
-        headers: { accept: "application/gzip, application/octet-stream;q=0.9, */*;q=0.1" },
+        headers: {
+          accept: "application/gzip, application/octet-stream;q=0.9, */*;q=0.1",
+          "user-agent": "baskingspot-pkg-proxy/1.0 (+https://github.com/baskingspot/site)",
+        },
       },
       timeoutMs,
     );
@@ -231,8 +234,9 @@ async function fetchArchive(resolved, fetcher, timeoutMs) {
       throw new HttpError(404, "upstream not found\n");
     }
     if (response.status !== 200) {
+      const status = response.status;
       await cancelBody(response);
-      throw new HttpError(504, "upstream unavailable\n");
+      throw new HttpError(504, `upstream unavailable (${status})\n`);
     }
     return { response, finalUrl: current, hints };
   }
