@@ -235,8 +235,20 @@ async function fetchArchive(resolved, fetcher, timeoutMs) {
     }
     if (response.status !== 200) {
       const status = response.status;
+      let detail = "";
+      if (response.body !== null) {
+        try {
+          const body = await readLimited(response, 256);
+          detail = new TextDecoder().decode(body).replace(/\s+/g, " ").trim().slice(0, 160);
+        } catch {
+          // The body is unreadable or larger than the diagnostic cap.
+        }
+      }
       await cancelBody(response);
-      throw new HttpError(504, `upstream unavailable (${status})\n`);
+      throw new HttpError(
+        504,
+        `upstream unavailable (${status})${detail === "" ? "" : `: ${detail}`}\n`,
+      );
     }
     return { response, finalUrl: current, hints };
   }
