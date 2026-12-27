@@ -98,7 +98,7 @@
     },
     "compress": {
       "repo": "compress",
-      "description": "Compression codecs in pure Zig: Snappy, DEFLATE, gzip, zlib, Zstandard, and Brotli.",
+      "description": "Compression codecs in pure Zig: Snappy, LZ4, DEFLATE, gzip, zlib, Zstandard, Brotli, bzip2, and xz.",
       "kind": "library",
       "group": "formats"
     },
