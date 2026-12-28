@@ -54,6 +54,12 @@
       "kind": "library",
       "group": "core"
     },
+    "time": {
+      "repo": "time",
+      "description": "Date and time in Zig: instants, civil dates, time zones, and spans.",
+      "kind": "library",
+      "group": "core"
+    },
     "http": {
       "repo": "http",
       "description": "HTTP/1.1 and HTTP/2 in Zig: field-value parsers, sans-I/O connection machines, and the engines that put them on a socket.",
