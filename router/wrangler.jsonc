@@ -32,6 +32,7 @@
     { "binding": "SITE_GRPC", "service": "baskingspot-dev-grpc" },
     { "binding": "SITE_PROTOBUF", "service": "baskingspot-dev-protobuf" },
     { "binding": "SITE_JSON5", "service": "baskingspot-dev-json5" },
+    { "binding": "SITE_MARKDOWN", "service": "baskingspot-dev-markdown" },
     { "binding": "SITE_BENCODE", "service": "baskingspot-dev-bencode" },
     { "binding": "SITE_UTF", "service": "baskingspot-dev-utf" },
     { "binding": "SITE_AHO_CORASICK", "service": "baskingspot-dev-aho-corasick" },
