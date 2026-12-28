@@ -47,5 +47,6 @@
     { "binding": "SITE_SIGV4", "service": "baskingspot-dev-sigv4" },
     { "binding": "SITE_SCRAM", "service": "baskingspot-dev-scram" },
     { "binding": "SITE_AGE", "service": "baskingspot-dev-age" },
+    { "binding": "SITE_TIME", "service": "baskingspot-dev-time" },
   ],
 }
