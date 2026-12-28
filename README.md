@@ -37,7 +37,8 @@ The router does three things with that:
   instead of a 404.
 - Every response advertises the copy with
   `Link: </stdx/index.md>; rel="alternate"; type="text/markdown"`, and the
-  index at `/llms.txt` with `rel="describedby"`. It also sets
+  llms.txt that covers it with `rel="describedby"`: `/stdx/llms.txt` for a
+  site page and `/llms.txt` for the landing page. It also sets
   `Vary: Accept`, so a cache keeps the two apart, and marks the markdown
   `noindex` so it does not compete with the page.
 - The front page is an asset, and assets answer before the Worker runs.
@@ -45,7 +46,9 @@ The router does three things with that:
   negotiates too.
 
 `just build` writes `/llms.txt` from `sites.json` in the llmstxt.org v2 format,
-and the front page's own copy at `/index.md`.
+and the front page's own copy at `/index.md`. Each site's `baskingspot-docs`
+build writes its own `<slug>/llms.txt` listing that site's pages, in the same
+format.
 
 ## Install URLs
 

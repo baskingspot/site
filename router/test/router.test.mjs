@@ -156,6 +156,7 @@ test("a browser gets the page, and it advertises the twin", async () => {
   assert.match(res.headers.get("content-type"), /^text\/html/);
   assert.equal(res.headers.get("vary"), "accept");
   assert.match(res.headers.get("link"), /<\/stdx\/index\.md>/);
+  assert.match(res.headers.get("link"), /<\/stdx\/llms\.txt>; rel="describedby"/);
   assert.equal(res.headers.get("x-markdown-tokens"), null);
 });
 
@@ -195,6 +196,7 @@ test("the front page negotiates markdown from the assets binding", async () => {
   );
   assert.match(md.headers.get("content-type"), /^text\/markdown/);
   assert.match(md.headers.get("link"), /<\/index\.md>/);
+  assert.match(md.headers.get("link"), /<\/llms\.txt>; rel="describedby"/);
   assert.equal(await md.text(), "# baskingspot\n");
 
   const html = await router.fetch(
@@ -214,7 +216,7 @@ test("a direct fetch of a twin is marked noindex", async () => {
   const res = await router.fetch(new Request("https://baskingspot.dev/stdx/index.md"), env);
   assert.equal(res.status, 200);
   assert.match(res.headers.get("x-robots-tag"), /noindex/);
-  assert.match(res.headers.get("link"), /<\/llms\.txt>/);
+  assert.match(res.headers.get("link"), /<\/stdx\/llms\.txt>/);
 });
 
 test("a direct fetch of the front page twin is served from assets, noindex", async () => {
@@ -223,6 +225,7 @@ test("a direct fetch of the front page twin is served from assets, noindex", asy
   assert.equal(res.status, 200);
   assert.match(res.headers.get("x-robots-tag"), /noindex/);
   assert.match(res.headers.get("link"), /<\/index\.md>/);
+  assert.match(res.headers.get("link"), /<\/llms\.txt>; rel="describedby"/);
 });
 
 test("the roster and the router's service bindings name the same sites", () => {

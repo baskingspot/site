@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   resolveArchive,
   discoveryLink,
+  llmsPath,
   markdownTwin,
   prefersMarkdown,
   quality,
@@ -60,15 +61,32 @@ test("a client that prefers html over markdown gets html", () => {
   assert.equal(prefersMarkdown(accept("text/markdown;q=0")), false);
 });
 
-test("a page advertises its twin and the index that covers it", () => {
+test("a site page advertises its twin and the site's llms.txt", () => {
   assert.equal(
     discoveryLink("/stdx/", "/stdx/index.md"),
-    '</stdx/index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"',
+    '</stdx/index.md>; rel="alternate"; type="text/markdown", </stdx/llms.txt>; rel="describedby"',
+  );
+  assert.equal(
+    discoveryLink("/ziglint/rules/z001/", "/ziglint/rules/z001/index.md"),
+    '</ziglint/rules/z001/index.md>; rel="alternate"; type="text/markdown", </ziglint/llms.txt>; rel="describedby"',
   );
 });
 
-test("a page with no twin still points at the index", () => {
-  assert.equal(discoveryLink("/stdx/style.css", undefined), '</llms.txt>; rel="describedby"');
+test("a site page with no twin still points at the site's llms.txt", () => {
+  assert.equal(discoveryLink("/stdx/style.css", undefined), '</stdx/llms.txt>; rel="describedby"');
+});
+
+test("the landing page keeps the root llms.txt", () => {
+  assert.equal(
+    discoveryLink("/", "/index.md"),
+    '</index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"',
+  );
+  assert.equal(discoveryLink("/", undefined), '</llms.txt>; rel="describedby"');
+  assert.equal(llmsPath("/"), "/llms.txt");
+  assert.equal(llmsPath("/index.md"), "/llms.txt");
+  assert.equal(llmsPath("/stdx/"), "/stdx/llms.txt");
+  assert.equal(llmsPath("/stdx/index.md"), "/stdx/llms.txt");
+  assert.equal(llmsPath("/ziglint/rules/z001/"), "/ziglint/llms.txt");
 });
 
 test("a version path names the tag archive", () => {

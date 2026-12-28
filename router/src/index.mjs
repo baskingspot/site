@@ -129,13 +129,26 @@ export function prefersMarkdown(request) {
 }
 
 /**
+ * The llms.txt that covers a path: the site's own file at /NAME/llms.txt, and
+ * the root file for the landing page. The spec says the most specific file
+ * that exists applies.
+ */
+export function llmsPath(pathname) {
+  if (pathname === "/" || pathname === "/index.html" || pathname === "/index.md") {
+    return "/llms.txt";
+  }
+  const slug = pathname.split("/")[1] ?? "";
+  return slug === "" ? "/llms.txt" : `/${slug}/llms.txt`;
+}
+
+/**
  * What every response advertises: the markdown twin of this page, and the
- * llms.txt that covers it. The file at the root describes the whole site, and
- * the spec says the most specific one that exists applies.
+ * llms.txt that covers it.
  */
 export function discoveryLink(pathname, twin) {
-  if (twin === undefined) return '</llms.txt>; rel="describedby"';
-  return `</${twin.replace(/^\//, "")}>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"`;
+  const llms = llmsPath(pathname);
+  if (twin === undefined) return `<${llms}>; rel="describedby"`;
+  return `</${twin.replace(/^\//, "")}>; rel="alternate"; type="text/markdown", <${llms}>; rel="describedby"`;
 }
 
 /** A copy of the response with the security headers and any extra ones, which win. */
