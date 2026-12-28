@@ -120,6 +120,12 @@
       "kind": "library",
       "group": "formats"
     },
+    "markdown": {
+      "repo": "markdown",
+      "description": "Markdown in Zig: CommonMark and GitHub Flavored Markdown, parsed from the specs.",
+      "kind": "library",
+      "group": "formats"
+    },
     "html": {
       "repo": "html",
       "description": "HTML in Zig, the way the WHATWG HTML standard parses it.",
