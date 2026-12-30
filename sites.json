@@ -126,6 +126,18 @@
       "kind": "library",
       "group": "formats"
     },
+    "svg": {
+      "repo": "svg",
+      "description": "An SVG renderer in Zig that draws what resvg draws to caller-owned pixels, with no C.",
+      "kind": "library",
+      "group": "formats"
+    },
+    "mermaid": {
+      "repo": "mermaid",
+      "description": "Mermaid diagrams to SVG in Zig, with no browser and no Node.",
+      "kind": "library",
+      "group": "formats"
+    },
     "toml": {
       "repo": "toml",
       "description": "TOML 1.1.0 in Zig: a strict parser, a value tree, and a writer.",
@@ -197,6 +209,11 @@
       "description": "Aho-Corasick multi-pattern search in Zig, with the automaton built at comptime.",
       "kind": "library",
       "group": "text"
+    },
+    "shed": {
+      "repo": "shed",
+      "description": "Keep Zig's local build caches per checkout, deduplicated, and collected.",
+      "kind": "tool"
     },
     "zigdoc": {
       "repo": "zigdoc",
