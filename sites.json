@@ -120,6 +120,12 @@
       "kind": "library",
       "group": "formats"
     },
+    "raster": {
+      "repo": "raster",
+      "description": "A path rasterizer in Zig: fills and strokes to 8-bit coverage masks, with no C.",
+      "kind": "library",
+      "group": "formats"
+    },
     "toml": {
       "repo": "toml",
       "description": "TOML 1.1.0 in Zig: a strict parser, a value tree, and a writer.",
@@ -165,6 +171,24 @@
     "utf": {
       "repo": "utf",
       "description": "SIMD Unicode validation and transcoding, plus base64, in Zig with no C.",
+      "kind": "library",
+      "group": "text"
+    },
+    "text": {
+      "repo": "text",
+      "description": "Unicode character data and algorithms in Zig, generated from the Unicode Character Database.",
+      "kind": "library",
+      "group": "text"
+    },
+    "encoding": {
+      "repo": "encoding",
+      "description": "Legacy text encodings in Zig with no C: the WHATWG Encoding Standard's Shift_JIS, GBK, Big5, EUC-KR, windows-125x, and the rest.",
+      "kind": "library",
+      "group": "text"
+    },
+    "font": {
+      "repo": "font",
+      "description": "OpenType fonts in Zig: parsing, shaping, and glyph outlines, with no C.",
       "kind": "library",
       "group": "text"
     },
