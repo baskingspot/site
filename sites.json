@@ -68,7 +68,7 @@
     },
     "pguana": {
       "repo": "pguana",
-      "description": "A toolkit for writing PostgreSQL extensions in Zig, with pgrx's ergonomics.",
+      "description": "Write PostgreSQL extensions in Zig.",
       "kind": "library",
       "group": "core"
     },
