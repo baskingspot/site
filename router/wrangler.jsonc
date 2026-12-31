@@ -56,5 +56,6 @@
     { "binding": "SITE_AGE", "service": "baskingspot-dev-age" },
     { "binding": "SITE_TIME", "service": "baskingspot-dev-time" },
     { "binding": "SITE_WASM", "service": "baskingspot-dev-wasm" },
+    { "binding": "SITE_PGUANA", "service": "baskingspot-dev-pguana" },
   ],
 }
