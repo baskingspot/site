@@ -218,7 +218,7 @@
     },
     "shed": {
       "repo": "shed",
-      "description": "Keep Zig's local build caches per checkout, deduplicated, and collected.",
+      "description": "Keep Zig's local build caches per checkout and its dependency pins current.",
       "kind": "tool"
     },
     "zigdoc": {
