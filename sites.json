@@ -14,7 +14,7 @@
     },
     "stdx": {
       "repo": "stdx",
-      "description": "Extensions to the Zig 0.17 standard library: fixed-capacity containers, strict parsers, IPv4 types, and the primitives std lacks.",
+      "description": "Extensions to the Zig 0.17 standard library: fixed-capacity containers, strict parsers, IPv4 types, byte and substring search, and the primitives std lacks.",
       "kind": "library",
       "group": "core"
     },
